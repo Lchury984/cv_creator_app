@@ -6,25 +6,34 @@ export default function RootLayout() {
     <CVProvider>
       <Stack
         screenOptions={{
-          headerStyle: { 
-            backgroundColor: "#1d2c2dff" 
+          headerStyle: {
+            backgroundColor: "#1d2c2dff"
           },
           headerTintColor: "#fff",
-          headerTitleStyle: { 
-            fontWeight: "bold" 
+          headerTitleStyle: {
+            fontWeight: "bold"
           },
         }}
       >
         <Stack.Screen
           name="index"
-          options={{ 
+          options={{
             title: "crear CV",
-            headerShown:true,
+            headerShown: true,
           }}
         />
         <Stack.Screen
+          name="photo"
+          options={{
+            title: "Foto de Perfil",
+            headerShown: true,
+          }}
+
+        />
+        <Stack.Screen
           name="personal-info"
-          options={{ title: "Información Personal",
+          options={{
+            title: "Información Personal",
           }}
         />
         <Stack.Screen

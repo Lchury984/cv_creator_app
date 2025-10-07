@@ -59,7 +59,7 @@ export default function PersonalInfoScreen() {
 
     return (
         <ScrollView style={styles.container}>
-            <View style={styles.content}>
+            <View style={styles.card}>
                 <InputField
                     label="Nombre Completo *"
                     placeholder="Juan Pérez"
@@ -70,7 +70,6 @@ export default function PersonalInfoScreen() {
                     }}
                     error={errors.fullName}
                 />
-
                 <InputField
                     label="Email *"
                     placeholder="juan@email.com"
@@ -83,7 +82,6 @@ export default function PersonalInfoScreen() {
                     autoCapitalize="none"
                     error={errors.email}
                 />
-
                 <InputField
                     label="Teléfono"
                     placeholder="0999999999"
@@ -95,14 +93,12 @@ export default function PersonalInfoScreen() {
                     keyboardType="phone-pad"
                     error={errors.phone}
                 />
-
                 <InputField
                     label="Ubicación"
                     placeholder="Quito, Ecuador"
                     value={formData.location}
                     onChangeText={(text) => setFormData({ ...formData, location: text })}
                 />
-
                 <InputField
                     label="Resumen Profesional"
                     placeholder="Describe brevemente tu perfil profesional..."
@@ -112,13 +108,16 @@ export default function PersonalInfoScreen() {
                     numberOfLines={4}
                     style={{ height: 100, textAlignVertical: "top" }}
                 />
-
-                <NavigationButton title="Guardar Información" onPress={handleSave} />
-
+                <NavigationButton
+                    title="Guardar Información"
+                    onPress={handleSave}
+                    style={styles.saveButton}
+                />
                 <NavigationButton
                     title="Cancelar"
                     onPress={() => router.back()}
                     variant="secondary"
+                    style={styles.cancelButton}
                 />
             </View>
         </ScrollView>
@@ -127,12 +126,40 @@ export default function PersonalInfoScreen() {
 
 const styles = StyleSheet.create({
     container: {
-		flex: 1,
-		padding: 20,
-		backgroundColor: "#eaf6fb", // Cambia el color de fondo aquí
-	},
-    
-    content: {
+        flex: 1,
+        backgroundColor: "#eaf6fb",
+    },
+    header: {
+        alignItems: "center",
+        marginBottom: 18,
+        marginTop: 10,
+    },
+    title: {
+        fontSize: 26,
+        fontWeight: "bold",
+        color: "#2c3e50",
+    },
+    subtitle: {
+        fontSize: 15,
+        color: "#3498db",
+        marginTop: 4,
+    },
+    card: {
+        backgroundColor: "#fff",
+        borderRadius: 16,
         padding: 20,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    saveButton: {
+        marginTop: 16,
+        marginBottom: 8,
+        backgroundColor: "#3498db",
+    },
+    cancelButton: {
+        marginBottom: 8,
     },
 });

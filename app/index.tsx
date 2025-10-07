@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { useCVContext } from "../context/CVContext";
 
@@ -11,14 +11,44 @@ export default function HomeScreen() {
         cvData.personalInfo.fullName && cvData.personalInfo.email;
     const hasExperience = cvData.experiences.length > 0;
     const hasEducation = cvData.education.length > 0;
+    const hasPhoto = !!cvData.personalInfo.profileImage; // ✅ Nueva línea
 
     return (
-        <View style={styles.container}>
+        <ScrollView
+            style={styles.container}
+            contentContainerStyle={styles.contentContainer}
+            showsVerticalScrollIndicator={false}
+        >
             <View style={styles.header}>
                 <Text style={styles.title}>🎓 CV Creator</Text>
                 <Text style={styles.subtitle}>¡Crea tu CV profesional en minutos!</Text>
             </View>
 
+            {/* ✅ Nueva sección: Foto de perfil */}
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Foto de Perfil</Text>
+                <Text style={[styles.status, hasPhoto ? styles.statusOk : styles.statusPending]}>
+                    {hasPhoto ? "✅ Agregada" : "Opcional"}
+                </Text>
+
+                {hasPhoto && cvData.personalInfo.profileImage && (
+                    <Image
+                        source={{ uri: cvData.personalInfo.profileImage }}
+                        style={styles.thumbnail}
+                    />
+                )}
+
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => router.push("/photo")}
+                >
+                    <Text style={styles.buttonText}>
+                        {hasPhoto ? "Cambiar Foto" : "Subir Foto"}
+                    </Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Información Personal */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>1. Información Personal</Text>
                 <Text style={[styles.status, isPersonalInfoComplete ? styles.statusOk : styles.statusPending]}>
@@ -32,6 +62,7 @@ export default function HomeScreen() {
                 </TouchableOpacity>
             </View>
 
+            {/* Experiencia */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>2. Experiencia</Text>
                 <Text style={[styles.status, hasExperience ? styles.statusOk : styles.statusPending]}>
@@ -47,6 +78,7 @@ export default function HomeScreen() {
                 </TouchableOpacity>
             </View>
 
+            {/* Educación */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>3. Educación</Text>
                 <Text style={[styles.status, hasEducation ? styles.statusOk : styles.statusPending]}>
@@ -62,23 +94,30 @@ export default function HomeScreen() {
                 </TouchableOpacity>
             </View>
 
+            {/* Vista Previa */}
             <View style={styles.previewContainer}>
                 <TouchableOpacity
                     style={styles.previewButton}
                     onPress={() => router.push("/preview")}
+                    activeOpacity={0.8}
                 >
                     <Text style={styles.previewButtonText}>👀 Ver Vista Previa del CV</Text>
                 </TouchableOpacity>
             </View>
-        </View>
+
+            <View style={{ height: 30 }} /> {/* Espacio final */}
+        </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 20,
         backgroundColor: "#f0f4f8",
+    },
+    contentContainer: {
+        padding: 20,
+        paddingBottom: 40,
     },
     header: {
         alignItems: "center",
@@ -154,5 +193,14 @@ const styles = StyleSheet.create({
         color: "#fff",
         fontSize: 18,
         fontWeight: "bold",
+    },
+    thumbnail: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        borderWidth: 2,
+        borderColor: "#3498db",
+        alignSelf: "center",
+        marginBottom: 10,
     },
 });
