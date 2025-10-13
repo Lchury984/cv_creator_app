@@ -1,64 +1,35 @@
-import React, { useState } from "react";
-import {
-    View,
-    Text,
-    StyleSheet,
-    ScrollView,
-    Alert,
-    TouchableOpacity,
-} from "react-native";
+import React from "react";
+import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
-import { Education } from "../types/cv.types";
+import { useForm, Controller } from "react-hook-form";
 
 export default function EducationScreen() {
     const router = useRouter();
     const { cvData, addEducation, deleteEducation } = useCVContext();
 
-    const [formData, setFormData] = useState<Omit<Education, "id">>({
-        institution: "",
-        degree: "",
-        field: "",
-        graduationYear: "",
-    });
-    const [errors, setErrors] = useState<{ [key: string]: string }>({});
-    const [showGradPicker, setShowGradPicker] = useState(false);
-
-    const validateField = (field: string, value: string) => {
-        let error = "";
-        if (field === "institution" && (!value || !/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/.test(value)))
-            error = "La institución solo debe contener letras";
-        if (field === "degree" && (!value || !/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/.test(value)))
-            error = "El título solo debe contener letras";
-        setErrors((prev) => ({ ...prev, [field]: error }));
-    };
-
-    const handleAdd = () => {
-        let newErrors: { [key: string]: string } = {};
-        if (!formData.institution) newErrors.institution = "La institución es obligatoria";
-        if (!formData.degree) newErrors.degree = "El título es obligatorio";
-        setErrors(newErrors);
-
-        if (Object.keys(newErrors).length > 0) return;
-
-        const newEducation: Education = {
-            id: Date.now().toString(),
-            ...formData,
-        };
-
-        addEducation(newEducation);
-
-        setFormData({
+    const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+        defaultValues: {
             institution: "",
             degree: "",
             field: "",
             graduationYear: "",
-        });
+        }
+    });
 
-        setErrors({});
+    const [showGradPicker, setShowGradPicker] = React.useState(false);
+
+    const onSubmit = (data: {
+        institution: string;
+        degree: string;
+        field: string;
+        graduationYear: string;
+    }) => {
+        addEducation({ id: Date.now().toString(), ...data });
+        (["institution", "degree", "field", "graduationYear"] as const).forEach(key => setValue(key, "")); // Limpiar
         Alert.alert("Éxito", "Educación agregada correctamente");
     };
 
@@ -71,9 +42,7 @@ export default function EducationScreen() {
                 {
                     text: "Eliminar",
                     style: "destructive",
-                    onPress: () => {
-                        deleteEducation(id);
-                    },
+                    onPress: () => deleteEducation(id),
                 },
             ]
         );
@@ -83,66 +52,89 @@ export default function EducationScreen() {
         <ScrollView style={styles.container}>
             <View style={styles.content}>
                 <Text style={styles.sectionTitle}>Agregar Nueva Educación</Text>
-
-                <InputField
-                    label="Institución *"
-                    placeholder="Nombre de la universidad/institución"
-                    value={formData.institution}
-                    onChangeText={(text) => {
-                        setFormData({ ...formData, institution: text });
-                        validateField("institution", text);
-                    }}
-                    error={errors.institution}
-                />
-                <InputField
-                    label="Título/Grado *"
-                    placeholder="Ej: Licenciatura, Maestría"
-                    value={formData.degree}
-                    onChangeText={(text) => {
-                        setFormData({ ...formData, degree: text });
-                        validateField("degree", text);
-                    }}
-                    error={errors.degree}
-                />
-
-                <InputField
-                    label="Área de Estudio"
-                    placeholder="Ej: Ingeniería en Sistemas"
-                    value={formData.field}
-                    onChangeText={(text) => setFormData({ ...formData, field: text })}
-                />
-
-                <InputField
-                    label="Año de Graduación"
-                    placeholder="Selecciona el año"
-                    value={formData.graduationYear}
-                    editable={false}
-                />
-                <TouchableOpacity onPress={() => setShowGradPicker(true)} style={{ marginBottom: 8 }}>
-                    <Text style={{ color: "#3498db" }}>Seleccionar Año de Graduación</Text>
-                </TouchableOpacity>
-                {showGradPicker && (
-                    <DateTimePicker
-                        value={
-                            formData.graduationYear
-                                ? new Date(formData.graduationYear + "-01-01")
-                                : new Date()
+                <Controller
+                    control={control}
+                    name="institution"
+                    rules={{
+                        required: "La institución es obligatoria",
+                        pattern: {
+                            value: /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/,
+                            message: "La institución solo debe contener letras"
                         }
-                        mode="date"
-                        display="default"
-                        onChange={(event, date) => {
-                            setShowGradPicker(false);
-                            if (date && date.getFullYear() <= 2025)
-                                setFormData({
-                                    ...formData,
-                                    graduationYear: date.getFullYear().toString(),
-                                });
-                        }}
-                        maximumDate={new Date("2025-12-31")}
-                    />
-                )}
-
-                <NavigationButton title="Agregar Educación" onPress={handleAdd} />
+                    }}
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Institución *"
+                            placeholder="Nombre de la universidad/institución"
+                            value={value}
+                            onChangeText={onChange}
+                            error={errors.institution?.message}
+                        />
+                    )}
+                />
+                <Controller
+                    control={control}
+                    name="degree"
+                    rules={{
+                        required: "El título es obligatorio",
+                        pattern: {
+                            value: /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/,
+                            message: "El título solo debe contener letras"
+                        }
+                    }}
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Título/Grado *"
+                            placeholder="Ej: Licenciatura, Maestría"
+                            value={value}
+                            onChangeText={onChange}
+                            error={errors.degree?.message}
+                        />
+                    )}
+                />
+                <Controller
+                    control={control}
+                    name="field"
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Área de Estudio"
+                            placeholder="Ej: Ingeniería en Sistemas"
+                            value={value}
+                            onChangeText={onChange}
+                        />
+                    )}
+                />
+                <Controller
+                    control={control}
+                    name="graduationYear"
+                    render={({ field: { onChange, value } }) => (
+                        <>
+                            <InputField
+                                label="Año de Graduación"
+                                placeholder="Selecciona el año"
+                                value={value}
+                                editable={false}
+                            />
+                            <TouchableOpacity onPress={() => setShowGradPicker(true)} style={{ marginBottom: 8 }}>
+                                <Text style={{ color: "#3498db" }}>Seleccionar Año de Graduación</Text>
+                            </TouchableOpacity>
+                            {showGradPicker && (
+                                <DateTimePicker
+                                    value={value ? new Date(value + "-01-01") : new Date()}
+                                    mode="date"
+                                    display="default"
+                                    onChange={(event, date) => {
+                                        setShowGradPicker(false);
+                                        if (date && date.getFullYear() <= 2025)
+                                            onChange(date.getFullYear().toString());
+                                    }}
+                                    maximumDate={new Date("2025-12-31")}
+                                />
+                            )}
+                        </>
+                    )}
+                />
+                <NavigationButton title="Agregar Educación" onPress={handleSubmit(onSubmit)} />
 
                 {cvData.education.length > 0 && (
                     <>
@@ -179,10 +171,10 @@ export default function EducationScreen() {
 
 const styles = StyleSheet.create({
     container: {
-		flex: 1,
-		padding: 20,
-		backgroundColor: "#eaf6fb", // Cambia el color de fondo aquí
-	},
+        flex: 1,
+        padding: 20,
+        backgroundColor: "#eaf6fb", // Cambia el color de fondo aquí
+    },
     content: {
         padding: 20,
     },

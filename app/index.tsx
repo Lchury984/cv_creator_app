@@ -12,6 +12,8 @@ export default function HomeScreen() {
     const hasExperience = cvData.experiences.length > 0;
     const hasEducation = cvData.education.length > 0;
     const hasPhoto = !!cvData.personalInfo.profileImage; // ✅ Nueva línea
+    const hasSkills = cvData.skills && cvData.skills.length > 0; // habilidades
+
 
     return (
         <ScrollView
@@ -92,6 +94,31 @@ export default function HomeScreen() {
                 >
                     <Text style={styles.buttonText}>📚 Agregar</Text>
                 </TouchableOpacity>
+            </View>
+
+            {/* Habilidades */}
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>4. Habilidades Técnicas</Text>
+                <Text style={[styles.status, hasSkills ? styles.statusOk : styles.statusPending]}>
+                    {hasSkills
+                        ? `✅ ${cvData.skills.length} agregada(s)`
+                        : "⏳ Pendiente"}
+                </Text>
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => router.push("/skills")}
+                >
+                    <Text style={styles.buttonText}>🛠️ Agregar</Text>
+                </TouchableOpacity>
+                {hasSkills && (
+                    <View style={{ marginTop: 10 }}>
+                        {cvData.skills.map((skill, idx) => (
+                            <Text key={idx} style={{ fontSize: 15, color: "#2c3e50", marginBottom: 4 }}>
+                                • {skill.name} ({skill.level})
+                            </Text>
+                        ))}
+                    </View>
+                )}
             </View>
 
             {/* Vista Previa */}

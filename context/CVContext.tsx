@@ -85,7 +85,7 @@ export const CVProvider = ({ children }: { children: ReactNode }) => {
     const updateSkills = (skills: Skill[]) => {
         setCVData(prev => ({
             ...prev,
-            skills, // ✅ Actualiza el array de skills
+            skills, // Actualiza el array de skills
         }));
     };
 

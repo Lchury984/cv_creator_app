@@ -1,26 +1,34 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
+import { useForm, Controller } from "react-hook-form";
 
 const levels = ["Básico", "Intermedio", "Avanzado", "Experto"];
 
 export default function SkillsScreen() {
     const router = useRouter();
-    const { cvData, updateSkills } = useCVContext(); // Debes agregar skills al contexto
-    const [skill, setSkill] = useState("");
-    const [level, setLevel] = useState(levels[0]);
+    const { cvData, updateSkills } = useCVContext();
     const [skills, setSkills] = useState(cvData.skills || []);
 
-    const handleAdd = () => {
-        if (!skill) {
-            Alert.alert("Error", "Debes ingresar una habilidad");
+    const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+        defaultValues: {
+            name: "",
+            level: levels[0],
+        }
+    });
+
+    //evitar duplicados
+    
+    const onAdd = (data: { name: string; level: string }) => {
+        if (skills.some(s => s.name.toLowerCase() === data.name.toLowerCase())) {
+            Alert.alert("Error", "Esa habilidad ya está agregada");
             return;
         }
-        setSkills([...skills, { name: skill, level }]);
-        setSkill("");
-        setLevel(levels[0]);
+        setSkills([...skills, { name: data.name, level: data.level }]);
+        setValue("name", "");
+        setValue("level", levels[0]);
     };
 
     const handleSave = () => {
@@ -32,27 +40,42 @@ export default function SkillsScreen() {
         <ScrollView style={styles.container}>
             <Text style={styles.title}>Agregar Habilidades Técnicas</Text>
             <View style={styles.card}>
-                <Text style={styles.label}>Habilidad</Text>
-                <TextInput
-                    style={styles.input}
-                    value={skill}
-                    onChangeText={setSkill}
-                    placeholder="Ej: React Native"
+                <Controller
+                    control={control}
+                    name="name"
+                    rules={{ required: "Debes ingresar una habilidad" }}
+                    render={({ field: { onChange, value } }) => (
+                        <TextInput
+                            style={styles.input}
+                            value={value}
+                            onChangeText={onChange}
+                            placeholder="Ej: React Native"
+                        />
+                    )}
                 />
+                {errors.name && <Text style={{ color: "red", marginBottom: 8 }}>{errors.name.message}</Text>}
                 <Text style={styles.label}>Nivel</Text>
-                {levels.map((lvl) => (
-                    <TouchableOpacity
-                        key={lvl}
-                        style={[
-                            styles.levelButton,
-                            level === lvl && styles.levelButtonSelected,
-                        ]}
-                        onPress={() => setLevel(lvl)}
-                    >
-                        <Text style={level === lvl ? styles.levelTextSelected : styles.levelText}>{lvl}</Text>
-                    </TouchableOpacity>
-                ))}
-                <NavigationButton title="Agregar Habilidad" onPress={handleAdd} />
+                <Controller
+                    control={control}
+                    name="level"
+                    render={({ field: { onChange, value } }) => (
+                        <>
+                            {levels.map((lvl) => (
+                                <TouchableOpacity
+                                    key={lvl}
+                                    style={[
+                                        styles.levelButton,
+                                        value === lvl && styles.levelButtonSelected,
+                                    ]}
+                                    onPress={() => onChange(lvl)}
+                                >
+                                    <Text style={value === lvl ? styles.levelTextSelected : styles.levelText}>{lvl}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </>
+                    )}
+                />
+                <NavigationButton title="Agregar Habilidad" onPress={handleSubmit(onAdd)} />
             </View>
             <Text style={styles.subtitle}>Habilidades Agregadas</Text>
             {skills.map((s, idx) => (

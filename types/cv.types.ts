@@ -26,7 +26,7 @@ export interface Education {
   graduationYear: string;
 }
 
-// Nueva interfaz para las habilidades
+// interfaz para las habilidades
 export interface Skill {
   name: string;
   level: string; // por ejemplo: "Básico", "Intermedio", "Avanzado"

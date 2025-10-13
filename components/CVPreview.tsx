@@ -162,6 +162,21 @@ export const CVPreview = ({ cvData }: CVPreviewProps) => {
 
       </View>
 
+      {/* Habilidades */}
+      
+      {cvData.skills && cvData.skills.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Habilidades Técnicas</Text>
+          {cvData.skills.map((skill, idx) => (
+            <View key={idx} style={styles.item}>
+              <Text style={styles.itemTitle}>{skill.name}</Text>
+              <Text style={styles.itemSubtitle}>{skill.level}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+
     </ScrollView>
 
   );

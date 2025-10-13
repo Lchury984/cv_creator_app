@@ -1,45 +1,29 @@
-import React, { useState, useEffect } from "react";
+// app/personal-info.tsx
+
+import React from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { InputField } from "../components/InputField";
 import { NavigationButton } from "../components/NavigationButton";
 import { useCVContext } from "../context/CVContext";
-import { PersonalInfo } from "../types/cv.types";
+import { useForm, Controller } from "react-hook-form";
 
 export default function PersonalInfoScreen() {
     const router = useRouter();
     const { cvData, updatePersonalInfo } = useCVContext();
 
-    const [formData, setFormData] = useState<PersonalInfo>(cvData.personalInfo);
-    const [errors, setErrors] = useState<{ [key: string]: string }>({});
+    const { control, handleSubmit, formState: { errors } } = useForm({
+        defaultValues: cvData.personalInfo,
+    });
 
-    useEffect(() => {
-        setFormData(cvData.personalInfo);
-    }, [cvData.personalInfo]);
-
-    const validateField = (field: string, value: string) => {
-        let error = "";
-        if (field === "fullName" && !value) error = "El nombre es obligatorio";
-        if (field === "email" && value && !/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(value))
-            error = "Email inválido";
-        if (field === "phone" && value && !/^\d{10}$/.test(value))
-            error = "El teléfono debe tener 10 dígitos numéricos";
-        setErrors((prev) => ({ ...prev, [field]: error }));
-    };
-
-    const handleSave = () => {
-        let newErrors: { [key: string]: string } = {};
-        if (!formData.fullName) newErrors.fullName = "El nombre es obligatorio";
-        if (!formData.email) newErrors.email = "El email es obligatorio";
-        else if (!/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(formData.email))
-            newErrors.email = "Email inválido";
-        if (formData.phone && !/^\d{10}$/.test(formData.phone))
-            newErrors.phone = "El teléfono debe tener 10 dígitos numéricos";
-        setErrors(newErrors);
-
-        if (Object.keys(newErrors).length > 0) return;
-
-        updatePersonalInfo(formData);
+    const onSubmit = (data: {
+        fullName: string;
+        email: string;
+        phone: string;
+        location: string;
+        summary: string;
+    }) => {
+        updatePersonalInfo(data);
         Alert.alert(
             "Confirmación",
             "¿Desea guardar la información?",
@@ -57,60 +41,97 @@ export default function PersonalInfoScreen() {
         );
     };
 
+
+
     return (
         <ScrollView style={styles.container}>
             <View style={styles.card}>
-                <InputField
-                    label="Nombre Completo *"
-                    placeholder="Juan Pérez"
-                    value={formData.fullName}
-                    onChangeText={(text) => {
-                        setFormData({ ...formData, fullName: text });
-                        validateField("fullName", text);
+                <Controller
+                    control={control}
+                    name="fullName"
+                    rules={{ required: "El nombre es obligatorio" }}
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Nombre Completo *"
+                            placeholder="Juan Pérez"
+                            value={value}
+                            onChangeText={onChange}
+                            error={errors.fullName?.message}
+                        />
+                    )}
+                />
+                <Controller
+                    control={control}
+                    name="email"
+                    rules={{
+                        required: "El email es obligatorio",
+                        pattern: {
+                            value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/,
+                            message: "Email inválido"
+                        }
                     }}
-                    error={errors.fullName}
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Email *"
+                            placeholder="juan@email.com"
+                            value={value}
+                            onChangeText={onChange}
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            error={errors.email?.message}
+                        />
+                    )}
                 />
-                <InputField
-                    label="Email *"
-                    placeholder="juan@email.com"
-                    value={formData.email}
-                    onChangeText={(text) => {
-                        setFormData({ ...formData, email: text });
-                        validateField("email", text);
+                <Controller
+                    control={control}
+                    name="phone"
+                    rules={{
+                        pattern: {
+                            value: /^\d{10}$/,
+                            message: "El teléfono debe tener 10 dígitos numéricos"
+                        }
                     }}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    error={errors.email}
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Teléfono"
+                            placeholder="0999999999"
+                            value={value}
+                            onChangeText={onChange}
+                            keyboardType="phone-pad"
+                            error={errors.phone?.message}
+                        />
+                    )}
                 />
-                <InputField
-                    label="Teléfono"
-                    placeholder="0999999999"
-                    value={formData.phone}
-                    onChangeText={(text) => {
-                        setFormData({ ...formData, phone: text });
-                        validateField("phone", text);
-                    }}
-                    keyboardType="phone-pad"
-                    error={errors.phone}
+                <Controller
+                    control={control}
+                    name="location"
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Ubicación"
+                            placeholder="Quito, Ecuador"
+                            value={value}
+                            onChangeText={onChange}
+                        />
+                    )}
                 />
-                <InputField
-                    label="Ubicación"
-                    placeholder="Quito, Ecuador"
-                    value={formData.location}
-                    onChangeText={(text) => setFormData({ ...formData, location: text })}
-                />
-                <InputField
-                    label="Resumen Profesional"
-                    placeholder="Describe brevemente tu perfil profesional..."
-                    value={formData.summary}
-                    onChangeText={(text) => setFormData({ ...formData, summary: text })}
-                    multiline
-                    numberOfLines={4}
-                    style={{ height: 100, textAlignVertical: "top" }}
+                <Controller
+                    control={control}
+                    name="summary"
+                    render={({ field: { onChange, value } }) => (
+                        <InputField
+                            label="Resumen Profesional"
+                            placeholder="Describe brevemente tu perfil profesional..."
+                            value={value}
+                            onChangeText={onChange}
+                            multiline
+                            numberOfLines={4}
+                            style={{ height: 100, textAlignVertical: "top" }}
+                        />
+                    )}
                 />
                 <NavigationButton
                     title="Guardar Información"
-                    onPress={handleSave}
+                    onPress={handleSubmit(onSubmit)}
                     style={styles.saveButton}
                 />
                 <NavigationButton
@@ -123,6 +144,7 @@ export default function PersonalInfoScreen() {
         </ScrollView>
     );
 }
+
 
 const styles = StyleSheet.create({
     container: {
